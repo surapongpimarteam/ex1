@@ -1,0 +1,51 @@
+{
+  "name": "Simple Test Counter",
+  "version": 1,
+  "author": "Clockwise User",
+  "bgColor": 0,
+  "delay": 1000,
+  "setup": [
+    {
+      "type": "text",
+      "content": "TEST OK",
+      "font": "",
+      "fgColor": 2016,
+      "bgColor": 0,
+      "x": 12,
+      "y": 14,
+      "id": "title"
+    },
+    {
+      "type": "text",
+      "content": "CNT:",
+      "font": "",
+      "fgColor": 65535,
+      "bgColor": 0,
+      "x": 12,
+      "y": 32,
+      "id": "cnt_label"
+    },
+    {
+      "type": "text",
+      "content": "0",
+      "font": "",
+      "fgColor": 65504,
+      "bgColor": 0,
+      "x": 38,
+      "y": 32,
+      "id": "cnt_value"
+    },
+    {
+      "type": "datetime",
+      "content": "H:i:s",
+      "font": "",
+      "fgColor": 2047,
+      "bgColor": 0,
+      "x": 10,
+      "y": 50,
+      "id": "clock"
+    }
+  ],
+  "sprites": [],
+  "loop": []
+}
