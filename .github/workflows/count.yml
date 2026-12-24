@@ -1,0 +1,32 @@
+name: Simple Counter Test
+
+on:
+  schedule:
+    - cron: '*/30 * * * *' # รันอัตโนมัติทุก 30 นาที
+  workflow_dispatch:       # มีปุ่มให้กดรันทดสอบเองได้ทันที
+
+permissions:
+  contents: write          # อนุญาตให้เขียนไฟล์ c.json ทับของเดิม
+
+jobs:
+  count-up:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Run counter script
+        run: python counter.py
+
+      - name: Commit and push updated JSON
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add c.json
+          git diff --staged --quiet || git commit -m "Count +1"
+          git push
