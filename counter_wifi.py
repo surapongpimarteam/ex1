@@ -1,6 +1,7 @@
 import asyncio
 import json
 from pyscript import document, window
+from pyodide.ffi import create_proxy
 from js import Object
 
 count = 0
@@ -18,7 +19,7 @@ def render_count():
 def get_cfg():
     return {
         "host": document.getElementById("mqtt-host").value.strip(),
-        "port": int(document.getElementById("mqtt-port").value.strip() or "8884"),
+        "port": int(document.getElementById("mqtt-port").value.strip() or "443"),
         "user": document.getElementById("mqtt-user").value.strip(),
         "password": document.getElementById("mqtt-pass").value,
         "topic": document.getElementById("mqtt-topic").value.strip(),
@@ -30,8 +31,8 @@ def publish_count(val: int):
     if client is None or not mqtt_ready:
         return
     payload = json.dumps({"count": val})
-    # ใช้ Paho MQTT JS ที่โหลดไว้ใน index.html ผ่าน window.Paho
-    msg = window.Paho.Message.new(payload)
+    # แก้เป็น window.Paho.MQTT.Message สำหรับ paho-mqtt 1.0.1
+    msg = window.Paho.MQTT.Message.new(payload)
     msg.destinationName = cfg["topic"]
     msg.qos = 0
     client.send(msg)
@@ -44,7 +45,8 @@ def connect_mqtt(event=None):
         return
 
     client_id = f"py-counter-{window.crypto.randomUUID()[:8]}"
-    client = window.Paho.Client.new(cfg["host"], cfg["port"], "/mqtt", client_id)
+    # แก้เป็น window.Paho.MQTT.Client สำหรับ paho-mqtt 1.0.1
+    client = window.Paho.MQTT.Client.new(cfg["host"], cfg["port"], "/mqtt", client_id)
 
     def on_connect(response_object=None):
         global mqtt_ready
@@ -57,12 +59,17 @@ def connect_mqtt(event=None):
         mqtt_ready = False
         set_status(f"หลุดการเชื่อมต่อ MQTT: {response_object.errorMessage}")
 
-    client.onConnectionLost = on_connection_lost
+    def on_failure(err):
+        global mqtt_ready
+        mqtt_ready = False
+        set_status(f"เชื่อมต่อล้มเหลว: {err.errorMessage}")
+
+    client.onConnectionLost = create_proxy(on_connection_lost)
 
     opts = Object.new()
     opts.useSSL = True
-    opts.onSuccess = on_connect
-    opts.onFailure = lambda err: set_status(f"เชื่อมต่อล้มเหลว: {err.errorMessage}")
+    opts.onSuccess = create_proxy(on_connect)
+    opts.onFailure = create_proxy(on_failure)
     if cfg["user"]:
         opts.userName = cfg["user"]
         opts.password = cfg["password"]
