@@ -1,75 +1,39 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ESP32-C3 OLED Counter (PyScript)</title>
-    <!-- โหลด PyScript -->
-    <link rel="stylesheet" href="https://pyscript.net/releases/2024.1.1/core.css" />
-    <script type="module" src="https://pyscript.net/releases/2024.1.1/core.js"></script>
-    <style>
-        body { font-family: sans-serif; text-align: center; background: #1e1e2e; color: #cdd6f4; padding: 40px; }
-        .card { background: #313244; max-width: 400px; margin: auto; padding: 30px; border-radius: 12px; }
-        #count-display { font-size: 4rem; font-weight: bold; color: #a6e3a1; margin: 20px 0; }
-        button { padding: 12px 24px; font-size: 1rem; margin: 5px; border: none; border-radius: 8px; cursor: pointer; }
-        .btn-connect { background: #89b4fa; color: #11111b; }
-        .btn-add { background: #a6e3a1; color: #11111b; }
-        .btn-reset { background: #f38ba8; color: #11111b; }
-        #status { margin-top: 15px; font-size: 0.9rem; color: #fab387; }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ESP32-C3 Wi-Fi Counter (PyScript)</title>
+  <link rel="stylesheet" href="https://pyscript.net/releases/2024.1.1/core.css" />
+  <script type="module" src="https://pyscript.net/releases/2024.1.1/core.js"></script>
+  <style>
+    body { font-family: sans-serif; background: #181825; color: #cdd6f4; text-align: center; padding: 32px; }
+    .card { max-width: 440px; margin: auto; background: #24273a; padding: 28px; border-radius: 14px; }
+    .value { font-size: 4rem; font-weight: 700; color: #a6e3a1; margin: 14px 0; }
+    .row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 10px 0; }
+    input { padding: 8px 10px; border-radius: 8px; border: 1px solid #45475a; background: #181825; color: #cdd6f4; }
+    button { border: 0; border-radius: 8px; padding: 10px 16px; font-weight: 600; cursor: pointer; }
+    .start { background: #a6e3a1; color: #11111b; }
+    .stop { background: #f9e2af; color: #11111b; }
+    .reset { background: #f38ba8; color: #11111b; }
+    #status { margin-top: 12px; color: #fab387; font-size: 0.92rem; }
+  </style>
 </head>
 <body>
-
-<div class="card">
-    <h2>ESP32-C3 Counter</h2>
-    <button class="btn-connect" py-click="connect_serial">🔌 เชื่อมต่อ ESP32-C3</button>
-    <div id="status">สถานะ: ยังไม่ได้เชื่อมต่อ</div>
-    
-    <div id="count-display">0</div>
-    
-    <button class="btn-add" py-click="increment">➕ นับเพิ่ม (+1)</button>
-    <button class="btn-reset" py-click="reset_count">🔄 รีเซ็ต</button>
-</div>
-
-<!-- โค้ด Python ที่ทำงานบนเบราว์เซอร์ -->
-<script type="py">
-    from pyscript import document, window
-    from js import TextEncoder
-
-    count = 0
-    writer = None
-
-    async def connect_serial(event):
-        global writer
-        try:
-            # ขออนุญาตเชื่อมต่อพอร์ต USB Serial
-            port = await window.navigator.serial.requestPort()
-            await port.open(baudRate=115200)
-            writer = port.writable.getWriter()
-            document.getElementById("status").innerText = "สถานะ: เชื่อมต่อ ESP32-C3 สำเร็จ!"
-            await send_to_esp(count)
-        except Exception as e:
-            document.getElementById("status").innerText = f"เกิดข้อผิดพลาด: {e}"
-
-    async def send_to_esp(val):
-        global writer
-        if writer is not None:
-            encoder = TextEncoder.new()
-            data = encoder.encode(f"{val}\n")
-            await writer.write(data)
-
-    async def increment(event):
-        global count
-        count += 1
-        document.getElementById("count-display").innerText = str(count)
-        await send_to_esp(count)
-
-    async def reset_count(event):
-        global count
-        count = 0
-        document.getElementById("count-display").innerText = str(count)
-        await send_to_esp(count)
-</script>
-
+  <div class="card">
+    <h2>ESP32-C3 Wi-Fi Counter</h2>
+    <div class="row">
+      <input id="topic" type="text" value="lab/esp32c3/count-01" style="width: 240px;" />
+      <input id="interval-ms" type="number" value="1000" min="200" step="100" style="width: 100px;" />
+    </div>
+    <div class="value" id="count-display">0</div>
+    <div class="row">
+      <button class="start" py-click="start_loop">เริ่มนับวนซ้ำ</button>
+      <button class="stop" py-click="stop_loop">หยุด</button>
+      <button class="reset" py-click="reset_count">รีเซ็ต</button>
+    </div>
+    <div id="status">สถานะ: พร้อม (รอเริ่มส่ง)</div>
+  </div>
+  <script type="py" src="./counter.py"></script>
 </body>
 </html>
