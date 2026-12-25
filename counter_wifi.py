@@ -32,8 +32,8 @@ def publish_count(val: int):
         return
     payload = json.dumps({"count": val})
     # แก้เป็น window.Paho.MQTT.Message สำหรับ paho-mqtt 1.0.1
-##    msg = window.Paho.MQTT.Message.new(payload)
     msg = window.Paho.MQTT.Message.new(payload)
+
     msg.destinationName = cfg["topic"]
     msg.qos = 0
     client.send(msg)
@@ -47,8 +47,6 @@ def connect_mqtt(event=None):
 
     client_id = f"py-counter-{window.crypto.randomUUID()[:8]}"
     # แก้เป็น window.Paho.MQTT.Client สำหรับ paho-mqtt 1.0.1
-##    client = window.Paho.MQTT.Client.new(cfg["host"], cfg["port"], "/mqtt", client_id)
-##    client = window.Paho.MQTT.Client(cfg["host"], cfg["port"], "/mqtt", client_id)
     client = window.Paho.MQTT.Client.new(cfg["host"], cfg["port"], "/mqtt", client_id)
 
     def on_connect(response_object=None):
