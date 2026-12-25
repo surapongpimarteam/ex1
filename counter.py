@@ -1,27 +1,63 @@
-import json
-import os
+import asyncio
+from pyscript import document, window
 
-SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-JSON_FILE = os.path.join(SCRIPT_DIR, "c.json")
+count = 0
+running = False
+task = None
+client = None
 
-def run_counter():
-    with open(JSON_FILE, "r", encoding="utf-8") as f:
-        data = json.load(f)
+def set_status(msg):
+    document.getElementById("status").innerText = f"สถานะ: {msg}"
 
-    new_count = 1
-    for item in data.get("setup", []):
-        if item.get("id") == "cnt_value":
-            try:
-                current = int(item.get("content", "0"))
-            except ValueError:
-                current = 0
-            new_count = current + 1
-            item["content"] = str(new_count)
+def ensure_mqtt():
+    global client
+    if client is not None:
+        return client
+    # ใช้ Public Broker แบบ WSS (เปลี่ยน topic ให้ไม่ซ้ำกับคนอื่น)
+    client = window.mqtt.connect("wss://broker.emqx.io:8084/mqtt")
+    return client
 
-    with open(JSON_FILE, "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=2, ensure_ascii=False)
+def publish_count(val):
+    topic = document.getElementById("topic").value.strip()
+    c = ensure_mqtt()
+    c.publish(topic, str(val))
 
-    print(f"อัปเดตสำเร็จ! ค่า CNT ใหม่คือ: {new_count}")
+async def loop_worker():
+    global count, running
+    while running:
+        try:
+            ms = float(document.getElementById("interval-ms").value)
+            delay = max(0.2, ms / 1000.0)
+        except Exception:
+            delay = 1.0
+        await asyncio.sleep(delay)
+        if not running:
+            break
+        count += 1
+        document.getElementById("count-display").innerText = str(count)
+        publish_count(count)
 
-if __name__ == "__main__":
-    run_counter()
+async def start_loop(event):
+    global running, task
+    if running:
+        return
+    running = True
+    ensure_mqtt()
+    publish_count(count)
+    set_status("กำลังนับวนซ้ำและส่งผ่าน Wi-Fi")
+    task = asyncio.create_task(loop_worker())
+
+async def stop_loop(event):
+    global running, task
+    running = False
+    if task is not None:
+        task.cancel()
+        task = None
+    set_status("หยุดนับแล้ว")
+
+async def reset_count(event):
+    global count
+    count = 0
+    document.getElementById("count-display").innerText = "0"
+    publish_count(count)
+    set_status("รีเซ็ตเป็น 0 แล้ว")
