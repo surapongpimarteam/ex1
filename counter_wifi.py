@@ -48,7 +48,8 @@ def connect_mqtt(event=None):
     client_id = f"py-counter-{window.crypto.randomUUID()[:8]}"
     # แก้เป็น window.Paho.MQTT.Client สำหรับ paho-mqtt 1.0.1
 ##    client = window.Paho.MQTT.Client.new(cfg["host"], cfg["port"], "/mqtt", client_id)
-    client = window.Paho.MQTT.Client(cfg["host"], cfg["port"], "/mqtt", client_id)
+##    client = window.Paho.MQTT.Client(cfg["host"], cfg["port"], "/mqtt", client_id)
+    client = window.Paho.MQTT.Client.new(cfg["host"], cfg["port"], "/mqtt", client_id)
 
     def on_connect(response_object=None):
         global mqtt_ready
