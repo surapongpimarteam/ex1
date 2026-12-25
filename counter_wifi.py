@@ -33,7 +33,7 @@ def publish_count(val: int):
     payload = json.dumps({"count": val})
     # แก้เป็น window.Paho.MQTT.Message สำหรับ paho-mqtt 1.0.1
 ##    msg = window.Paho.MQTT.Message.new(payload)
-    msg = window.Paho.MQTT.Message(payloae)
+    msg = window.Paho.MQTT.Message.new(payload)
     msg.destinationName = cfg["topic"]
     msg.qos = 0
     client.send(msg)
