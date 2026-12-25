@@ -7,8 +7,8 @@
 #include <Adafruit_SSD1306.h>
 
 // 1. แก้ไขข้อมูล Wi-Fi (ต้องเป็น 2.4GHz เท่านั้น)
-const char* WIFI_SSID     = "Surapong 2.4G";
-const char* WIFI_PASSWORD = "Pima1882";
+const char* WIFI_SSID     = "xxx";
+const char* WIFI_PASSWORD = "xxx";
 
 // 2. แก้ไขข้อมูล MQTT Broker ให้ตรงกับหน้าเว็บ GitHub Pages
 const char* MQTT_HOST     = "gnu.lmq.cloudamqp.com";
